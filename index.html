@@ -158,8 +158,8 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      table-layout: fixed; /* คุมความกว้างคอลัมน์ไม่ให้ล้นจอ iPad */
-      font-size: 0.88rem;
+      table-layout: fixed;
+      font-size: 0.9rem;
     }
 
     thead {
@@ -167,7 +167,7 @@
     }
 
     th, td {
-      padding: 10px 8px;
+      padding: 11px 10px;
       text-align: left;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
@@ -178,7 +178,7 @@
     th {
       font-weight: 700;
       color: #374151;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       white-space: nowrap;
     }
 
@@ -190,24 +190,23 @@
       background-color: #f9fafb;
     }
 
-    /* กำหนดสัดส่วนคอลัมน์ให้พอดีจอ iPad ทั้งแนวตั้ง (768px) และแนวนอน (1024px+) */
-    .col-id { width: 10%; }
-    .col-student { width: 20%; }
-    .col-equipment { width: 24%; }
-    .col-borrow-date { width: 14%; }
-    .col-status { width: 13%; }
-    .col-created { width: 19%; }
+    /* สัดส่วนคอลัมน์สำหรับจอ iPad แนวตั้งและแนวนอน */
+    .col-id { width: 12%; }
+    .col-student { width: 25%; }
+    .col-equipment { width: 31%; }
+    .col-borrow-date { width: 17%; }
+    .col-status { width: 15%; }
 
     .mono {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.84rem;
+      font-size: 0.86rem;
     }
 
     .badge {
       display: inline-block;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 600;
       white-space: nowrap;
     }
@@ -234,15 +233,14 @@
       font-size: 0.95rem;
     }
 
-    /* ปรับสำหรับหน้าจอขนาดเล็กกว่า iPad (เช่น มือถือ) */
     @media (max-width: 720px) {
       .container {
         padding: 12px;
       }
 
       table {
-        font-size: 0.82rem;
-        min-width: 620px; /* เลื่อนเฉพาะในกรอบตาราง ไม่ล้นตัวหน้าเว็บ */
+        font-size: 0.84rem;
+        min-width: 560px;
       }
 
       th, td {
@@ -279,12 +277,11 @@
               <th class="col-equipment">ชื่ออุปกรณ์</th>
               <th class="col-borrow-date">วันที่ยืม</th>
               <th class="col-status">สถานะคืน</th>
-              <th class="col-created">บันทึกเมื่อ</th>
             </tr>
           </thead>
           <tbody id="tableBody">
             <tr>
-              <td colspan="6" class="status-message">กำลังโหลดข้อมูล...</td>
+              <td colspan="5" class="status-message">กำลังโหลดข้อมูล...</td>
             </tr>
           </tbody>
         </table>
@@ -316,16 +313,16 @@
       errorDetail.textContent = "";
     }
 
-    function formatDate(value, includeTime) {
+    function formatDate(value) {
       if (value === null || value === undefined || value === "") return "-";
       const date = new Date(value);
       if (Number.isNaN(date.getTime())) return String(value);
 
-      const options = includeTime
-        ? { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }
-        : { year: "numeric", month: "short", day: "numeric" };
-
-      return date.toLocaleString("th-TH", options);
+      return date.toLocaleDateString("th-TH", {
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      });
     }
 
     function createStatusBadge(isReturned) {
@@ -349,7 +346,7 @@
       tableBody.textContent = "";
       const tr = document.createElement("tr");
       const td = document.createElement("td");
-      td.colSpan = 6;
+      td.colSpan = 5;
       td.className = "status-message";
       td.textContent = text;
       tr.appendChild(td);
@@ -382,15 +379,12 @@
         tdEquipment.textContent = item.equipment_name ?? "-";
 
         const tdBorrowDate = document.createElement("td");
-        tdBorrowDate.textContent = formatDate(item.borrow_date, false);
+        tdBorrowDate.textContent = formatDate(item.borrow_date);
 
         const tdStatus = document.createElement("td");
         tdStatus.appendChild(createStatusBadge(item.is_returned));
 
-        const tdCreated = document.createElement("td");
-        tdCreated.textContent = formatDate(item.created_at, true);
-
-        tr.append(tdId, tdStudent, tdEquipment, tdBorrowDate, tdStatus, tdCreated);
+        tr.append(tdId, tdStudent, tdEquipment, tdBorrowDate, tdStatus);
         fragment.appendChild(tr);
       }
 
@@ -403,13 +397,12 @@
       rowCount.textContent = "กำลังโหลด...";
       renderMessageRow("กำลังโหลดข้อมูล...");
 
-      const endpoint = `${SUPABASE_REST_URL}${TABLE_NAME}?select=borrow_id,student_name,equipment_name,borrow_date,is_returned,created_at&order=created_at.desc`;
+      const endpoint = `${SUPABASE_REST_URL}${TABLE_NAME}?select=borrow_id,student_name,equipment_name,borrow_date,is_returned&order=borrow_date.desc,borrow_id.desc`;
       const headers = {
         apikey: SUPABASE_KEY,
         Accept: "application/json"
       };
 
-      // แนบ Authorization เฉพาะกรณีใช้คีย์แบบ JWT รุ่นเก่า
       if (SUPABASE_KEY.split(".").length === 3) {
         headers.Authorization = `Bearer ${SUPABASE_KEY}`;
       }

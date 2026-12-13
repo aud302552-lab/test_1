@@ -314,17 +314,19 @@
       errorDetail.textContent = "";
     }
 
-    function formatDate(value) {
-      if (value === null || value === undefined || value === "") return "-";
-      const date = new Date(value);
-      if (Number.isNaN(date.getTime())) return String(value);
+   function formatDate(value) {
+  if (value === null || value === undefined || value === "") return "-";
+  const date = new Date(String(value).replace(" ", "T"));
+  if (Number.isNaN(date.getTime())) return String(value);
 
-      return date.toLocaleDateString("th-TH", {
-        year: "numeric",
-        month: "short",
-        day: "numeric"
-      });
-    }
+  return date.toLocaleString("th-TH", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
 
     function createStatusBadge(isReturned) {
       const span = document.createElement("span");
